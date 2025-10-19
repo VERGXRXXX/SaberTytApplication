@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informes - Sistema Saber Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <header class="header fade-in">
+            <div class="header-title">
+                <h1>📊 Sistema Saber Pro</h1>
+                <span class="header-badge">ICFES 2024-2025</span>
+            </div>
+            <div class="user-info">
+                <span class="user-name" sec:authentication="name">Usuario</span>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="logout-btn">Cerrar Sesión</button>
+                </form>
+            </div>
+        </header>
+        
+        <!-- Navegación -->
+        <nav class="nav-tabs fade-in">
+            <a href="/coordinador/dashboard" class="nav-tab">Dashboard</a>
+            <a href="/coordinador/estudiantes" class="nav-tab">Estudiantes</a>
+            <a href="/coordinador/informes" class="nav-tab active">Informes</a>
+        </nav>
+        
+        <!-- Promedio Nacional -->
+        <div class="promedio-nacional fade-in">
+            <div class="promedio-nacional-label">📊 Promedio Nacional de Referencia (ICFES 2024)</div>
+            <div class="promedio-nacional-value">146 puntos</div>
+            <div class="promedio-comparacion">
+                <span th:if="${estadisticas.promedioGlobal != null}">
+                    Promedio institucional: 
+                    <strong th:text="${#numbers.formatDecimal(estadisticas.promedioGlobal, 1, 2)}">0.00</strong> pts
+                    <span th:if="${estadisticas.promedioGlobal >= 146}" style="color: var(--success-color); font-weight: 600;">
+                        ✓ Por encima del promedio
+                    </span>
+                    <span th:if="${estadisticas.promedioGlobal < 146}" style="color: var(--danger-color); font-weight: 600;">
+                        ⚠ Por debajo del promedio
+                    </span>
+                </span>
+            </div>
+        </div>
+        
+        <!-- Estadísticas Generales -->
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <div class="stat-label">Total Resultados</div>
+                <div class="stat-value" th:text="${estadisticas.totalResultados ?: 0}">0</div>
+                <div class="stat-description">Pruebas registradas</div>
+            </div>
+            
+            <div class="stat-card excelente">
+                <div class="stat-label">Promedio Global</div>
+                <div class="stat-value" th:text="${estadisticas.promedioGlobal != null ? #numbers.formatDecimal(estadisticas.promedioGlobal, 1, 2) : '0.00'}">0.00</div>
+                <div class="stat-description">Puntaje institucional</div>
+            </div>
+            
+            <div class="stat-card sobresaliente">
+                <div class="stat-label">Elegibles Becas</div>
+                <div class="stat-value" th:text="${estadisticas.estudiantesElegiblesBecas ?: 0}">0</div>
+                <div class="stat-description">165+ puntos</div>
+            </div>
+            
+            <div class="stat-card excelente">
+                <div class="stat-label">Elegibles ICETEX</div>
+                <div class="stat-value" th:text="${estadisticas.estudiantesElegiblesCondonacionICETEX ?: 0}">0</div>
+                <div class="stat-description">180+ puntos</div>
+            </div>
+        </div>
+        
+        <!-- Distribución por Clasificación -->
+        <div class="content-card fade-in">
+            <div class="card-header">
+                <h3 class="card-title">📈 Distribución por Clasificación de Desempeño</h3>
+            </div>
+            
+            <div class="stats-grid" style="margin-bottom: 0;">
+                <div class="stat-card excelente">
+                    <div class="stat-label">🏆 EXCELENTE</div>
+                    <div class="stat-value" th:text="${estadisticas.distribucionDesempeno?.EXCELENTE ?: 0}">0</div>
+                    <div class="stat-description">180-300 puntos</div>
+                </div>
+                
+                <div class="stat-card sobresaliente">
+                    <div class="stat-label">🌟 SOBRESALIENTE</div>
+                    <div class="stat-value" th:text="${estadisticas.distribucionDesempeno?.SOBRESALIENTE ?: 0}">0</div>
+                    <div class="stat-description">165-179 puntos</div>
+                </div>
+                
+                <div class="stat-card bueno">
+                    <div class="stat-label">👍 BUENO</div>
+                    <div class="stat-value" th:text="${estadisticas.distribucionDesempeno?.BUENO ?: 0}">0</div>
+                    <div class="stat-description">145-164 puntos</div>
+                </div>
+                
+                <div class="stat-card medio">
+                    <div class="stat-label">⚠️ MEDIO</div>
+                    <div class="stat-value" th:text="${estadisticas.distribucionDesempeno?.MEDIO ?: 0}">0</div>
+                    <div class="stat-description">100-144 puntos</div>
+                </div>
+                
+                <div class="stat-card bajo">
+                    <div class="stat-label">⚠️ BAJO</div>
+                    <div class="stat-value" th:text="${estadisticas.distribucionDesempeno?.BAJO ?: 0}">0</div>
+                    <div class="stat-description">0-99 puntos</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Promedios por Competencia -->
+        <div class="content-card fade-in">
+            <div class="card-header">
+                <h3 class="card-title">📚 Promedios por Competencia</h3>
+            </div>
+            
+            <h4 style="color: var(--primary-color); margin-bottom: 15px;">Competencias Genéricas</h4>
+            <div class="competencias-grid">
+                <div class="competencia-card">
+                    <div class="competencia-header">
+                        <span class="competencia-nombre">Lectura Crítica</span>
+                        <span class="competencia-puntaje" th:text="${estadisticas.promedioLectura != null ? #numbers.formatDecimal(estadisticas.promedioLectura, 1, 2) : '0.00'}">0.00</span>
+                    </div>
+                    <div class="competencia-bar">
+                        <div class="competencia-fill" th:style="'width: ' + ${(estadisticas.promedioLectura ?: 0) / 3} + '%'"></div>
+                    </div>
+                    <div style="font-size: 12px; color: #9ca3af;">35 preguntas</div>
+                </div>
+                
+                <div class="competencia-card">
+                    <div class="competencia-header">
+                        <span class="competencia-nombre">Razonamiento Cuantitativo</span>
+                        <span class="competencia-puntaje" th:text="${estadisticas.promedioMatematicas != null ? #numbers.formatDecimal(estadisticas.promedioMatematicas, 1, 2) : '0.00'}">0.00</span>
+                    </div>
+                    <div class="competencia-bar">
+                        <div class="competencia-fill" th:style="'width: ' + ${(estadisticas.promedioMatematicas ?: 0) / 3} + '%'"></div>
+                    </div>
+                    <div style="font-size: 12px; color: #9ca3af;">35 preguntas</div>
+                </div>
+                
+                <div class="competencia-card">
+                    <div class="competencia-header">
+                        <span class="competencia-nombre">Competencias Ciudadanas</span>
+                        <span class="competencia-puntaje" th:text="${estadisticas.promedioSociales != null ? #numbers.formatDecimal(estadisticas.promedioSociales, 1, 2) : '0.00'}">0.00</span>
+                    </div>
+                    <div class="competencia-bar">
+                        <div class="competencia-fill" th:style="'width: ' + ${(estadisticas.promedioSociales ?: 0) / 3} + '%'"></div>
+                    </div>
+                    <div style="font-size: 12px; color: #9ca3af;">35 preguntas</div>
+                </div>
+                
+                <div class="competencia-card">
+                    <div class="competencia-header">
+                        <span class="competencia-nombre">Inglés</span>
+                        <span class="competencia-puntaje" th:text="${estadisticas.promedioIngles != null ? #numbers.formatDecimal(estadisticas.promedioIngles, 1, 2) : '0.00'}">0.00</span>
+                    </div>
+                    <div class="competencia-bar">
+                        <div class="competencia-fill" th:style="'width: ' + ${(estadisticas.promedioIngles ?: 0) / 3} + '%'"></div>
+                    </div>
+                    <div style="font-size: 12px; color: #9ca3af;">55 preguntas (A1-B2)</div>
+                </div>
+            </div>
+            
+            <h4 style="color: var(--primary-color); margin: 25px 0 15px 0;">💻 Competencias Específicas (Ing. Sistemas)</h4>
+            <div class="competencias-grid">
+                <div class="competencia-card">
+                    <div class="competencia-header">
+                        <span class="competencia-nombre">Diseño de Software</span>
+                        <span class="competencia-puntaje" th:text="${estadisticas.promedioDisenoSoftware != null ? #numbers.formatDecimal(estadisticas.promedioDisenoSoftware, 1, 2) : '0.00'}">0.00</span>
+                    </div>
+                    <div class="competencia-bar">
+                        <div class="competencia-fill" th:style="'width: ' + ${(estadisticas.promedioDisenoSoftware ?: 0) / 3} + '%'"></div>
+                    </div>
+                </div>
+                
+                <div class="competencia-card">
+                    <div class="competencia-header">
+                        <span class="competencia-nombre">Formulación de Proyectos</span>
+                        <span class="competencia-puntaje" th:text="${estadisticas.promedioFormulacionProyectos != null ? #numbers.formatDecimal(estadisticas.promedioFormulacionProyectos, 1, 2) : '0.00'}">0.00</span>
+                    </div>
+                    <div class="competencia-bar">
+                        <div class="competencia-fill" th:style="'width: ' + ${(estadisticas.promedioFormulacionProyectos ?: 0) / 3} + '%'"></div>
+                    </div>
+                </div>
+                
+                <div class="competencia-card">
+                    <div class="competencia-header">
+                        <span class="competencia-nombre">Pensamiento Científico</span>
+                        <span class="competencia-puntaje" th:text="${estadisticas.promedioPensamientoCientifico != null ? #numbers.formatDecimal(estadisticas.promedioPensamientoCientifico, 1, 2) : '0.00'}">0.00</span>
+                    </div>
+                    <div class="competencia-bar">
+                        <div class="competencia-fill" th:style="'width: ' + ${(estadisticas.promedioPensamientoCientifico ?: 0) / 3} + '%'"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Distribución de Niveles de Inglés -->
+        <div class="content-card fade-in">
+            <div class="card-header">
+                <h3 class="card-title">🌍 Distribución de Niveles de Inglés</h3>
+            </div>
+            
+            <div class="stats-grid" style="margin-bottom: 0;">
+                <div class="stat-card">
+                    <div class="stat-label">A1 (Pre-intermedio bajo)</div>
+                    <div class="stat-value" th:text="${estadisticas.distribucionIngles?.A1 ?: 0}">0</div>
+                    <div class="stat-description">Estudiantes</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-label">A2 (Pre-intermedio)</div>
+                    <div class="stat-value" th:text="${estadisticas.distribucionIngles?.A2 ?: 0}">0</div>
+                    <div class="stat-description">Estudiantes</div>
+                </div>
+                
+                <div class="stat-card sobresaliente">
+                    <div class="stat-label">B1 (Intermedio)</div>
+                    <div class="stat-value" th:text="${estadisticas.distribucionIngles?.B1 ?: 0}">0</div>
+                    <div class="stat-description">Estudiantes</div>
+                </div>
+                
+                <div class="stat-card excelente">
+                    <div class="stat-label">B2 (Intermedio alto)</div>
+                    <div class="stat-value" th:text="${estadisticas.distribucionIngles?.B2 ?: 0}">0</div>
+                    <div class="stat-description">Estudiantes</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top 10 Mejores Estudiantes -->
+        <div class="content-card fade-in" th:if="${estadisticas.top10MejoresEstudiantes != null && !#lists.isEmpty(estadisticas.top10MejoresEstudiantes)}">
+            <div class="card-header">
+                <h3 class="card-title">🏆 Top 10 Mejores Estudiantes</h3>
+            </div>
+            
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Posición</th>
+                            <th>Estudiante</th>
+                            <th>Puntaje Global</th>
+                            <th>Clasificación</th>
+                            <th>Beneficios</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="resultado, iterStat : ${estadisticas.top10MejoresEstudiantes}">
+                            <td>
+                                <strong th:text="${iterStat.count}">#1</strong>
+                                <span th:if="${iterStat.count == 1}"> 🥇</span>
+                                <span th:if="${iterStat.count == 2}"> 🥈</span>
+                                <span th:if="${iterStat.count == 3}"> 🥉</span>
+                            </td>
+                            <td th:text="${resultado.nombreEstudiante}">Nombre</td>
+                            <td>
+                                <strong style="font-size: 16px; color: var(--primary-color);" 
+                                        th:text="${#numbers.formatDecimal(resultado.puntajeGlobal, 1, 2)}">0.00</strong>
+                            </td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${'badge-' + #strings.toLowerCase(resultado.clasificacion)}"
+                                      th:text="${resultado.clasificacion}">
+                                    EXCELENTE
+                                </span>
+                            </td>
+                            <td>
+                                <span th:if="${resultado.elegibleBecas}" class="badge badge-bueno">
+                                    ✓ Elegible Becas
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Acciones -->
+        <div class="content-card fade-in">
+            <div class="card-header">
+                <h3 class="card-title">📥 Exportar Informes</h3>
+            </div>
+            
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="alert('Función en desarrollo')">
+                    📄 Exportar a PDF
+                </button>
+                <button class="btn btn-success" onclick="alert('Función en desarrollo')">
+                    📊 Exportar a Excel
+                </button>
+                <a href="/api/resultados/estadisticas/generales" target="_blank" class="btn btn-primary">
+                    📋 Ver JSON Completo
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

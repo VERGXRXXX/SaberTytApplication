@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudiantes - Sistema Saber Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <header class="header fade-in">
+            <div class="header-title">
+                <h1>📊 Sistema Saber Pro</h1>
+                <span class="header-badge">ICFES 2024-2025</span>
+            </div>
+            <div class="user-info">
+                <span class="user-name" sec:authentication="name">Usuario</span>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="logout-btn">Cerrar Sesión</button>
+                </form>
+            </div>
+        </header>
+        
+        <!-- Navegación -->
+        <nav class="nav-tabs fade-in">
+            <a href="/coordinador/dashboard" class="nav-tab">Dashboard</a>
+            <a href="/coordinador/estudiantes" class="nav-tab active">Estudiantes</a>
+            <a href="/coordinador/informes" class="nav-tab">Informes</a>
+        </nav>
+        
+        <!-- Lista de Estudiantes -->
+        <div class="content-card fade-in">
+            <div class="card-header">
+                <h3 class="card-title">👥 Gestión de Estudiantes</h3>
+                <button class="btn btn-primary" onclick="window.location.href='/coordinador/estudiantes/nuevo'">
+                    ➕ Nuevo Estudiante
+                </button>
+            </div>
+            
+            <!-- Filtros y Búsqueda -->
+            <div style="margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap;">
+                <input 
+                    type="text" 
+                    id="buscar-estudiante" 
+                    class="form-control" 
+                    placeholder="🔍 Buscar por nombre o identificación..."
+                    style="flex: 1; min-width: 250px;"
+                    onkeyup="filtrarEstudiantes()">
+                
+                <select id="filtro-grado" class="form-control" style="width: 200px;" onchange="filtrarEstudiantes()">
+                    <option value="">Todos los grados</option>
+                    <option value="Ingeniería de Sistemas">Ingeniería de Sistemas</option>
+                    <option value="Ingeniería Industrial">Ingeniería Industrial</option>
+                    <option value="Administración">Administración</option>
+                </select>
+                
+                <select id="filtro-estado" class="form-control" style="width: 150px;" onchange="filtrarEstudiantes()">
+                    <option value="">Todos</option>
+                    <option value="true">Activos</option>
+                    <option value="false">Inactivos</option>
+                </select>
+            </div>
+            
+            <!-- Tabla de Estudiantes -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Identificación</th>
+                            <th>Nombre Completo</th>
+                            <th>Email</th>
+                            <th>Programa</th>
+                            <th>Jornada</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="estudiantes-tbody">
+                        <!-- Datos cargados con JavaScript o Thymeleaf -->
+                        <tr th:each="estudiante : ${estudiantes}">
+                            <td th:text="${estudiante.numeroIdentificacion}">1098765432</td>
+                            <td th:text="${estudiante.nombres + ' ' + estudiante.apellidos}">Juan Pérez</td>
+                            <td th:text="${estudiante.email}">juan@email.com</td>
+                            <td th:text="${estudiante.grado}">Ingeniería de Sistemas</td>
+                            <td th:text="${estudiante.jornada}">Diurna</td>
+                            <td>
+                                <span th:class="${'badge ' + (estudiante.activo ? 'badge-bueno' : 'badge-bajo')}"
+                                      th:text="${estudiante.activo ? 'Activo' : 'Inactivo'}">
+                                    Activo
+                                </span>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 8px;">
+                                    <button class="btn-icon" 
+                                            th:onclick="'verResultados(\'' + ${estudiante.id} + '\')'"
+                                            title="Ver Resultados">
+                                        📊
+                                    </button>
+                                    <button class="btn-icon" 
+                                            th:onclick="'editarEstudiante(\'' + ${estudiante.id} + '\')'"
+                                            title="Editar">
+                                        ✏️
+                                    </button>
+                                    <button class="btn-icon" 
+                                            th:onclick="'verPerfil(\'' + ${estudiante.id} + '\')'"
+                                            title="Ver Perfil">
+                                        👤
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Paginación (si es necesaria) -->
+            <div style="margin-top: 20px; text-align: center; color: #6b7280;">
+                <p>Total de estudiantes: <strong th:text="${#lists.size(estudiantes)}">0</strong></p>
+            </div>
+        </div>
+        
+        <!-- Estadísticas Rápidas -->
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <div class="stat-label">Estudiantes Activos</div>
+                <div class="stat-value" th:text="${#lists.size(estudiantes)}">0</div>
+                <div class="stat-description">Total registrados</div>
+            </div>
+            
+            <div class="stat-card sobresaliente">
+                <div class="stat-label">Con Resultados</div>
+                <div class="stat-value" id="estudiantes-con-resultados">0</div>
+                <div class="stat-description">Han presentado Saber Pro</div>
+            </div>
+            
+            <div class="stat-card excelente">
+                <div class="stat-label">Clasificación Excelente</div>
+                <div class="stat-value" id="estudiantes-excelentes">0</div>
+                <div class="stat-description">180+ puntos</div>
+            </div>
+            
+            <div class="stat-card bueno">
+                <div class="stat-label">Sobre Promedio Nacional</div>
+                <div class="stat-value" id="estudiantes-sobre-promedio">0</div>
+                <div class="stat-description">146+ puntos</div>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        // Funciones específicas para gestión de estudiantes
+        function filtrarEstudiantes() {
+            const busqueda = document.getElementById('buscar-estudiante').value.toLowerCase();
+            const filtroGrado = document.getElementById('filtro-grado').value.toLowerCase();
+            const filtroEstado = document.getElementById('filtro-estado').value;
+            
+            const filas = document.querySelectorAll('#estudiantes-tbody tr');
+            
+            filas.forEach(fila => {
+                const texto = fila.textContent.toLowerCase();
+                const grado = fila.cells[3].textContent.toLowerCase();
+                const estado = fila.cells[5].textContent.includes('Activo');
+                
+                let mostrar = true;
+                
+                // Filtro de búsqueda
+                if (busqueda && !texto.includes(busqueda)) {
+                    mostrar = false;
+                }
+                
+                // Filtro de grado
+                if (filtroGrado && !grado.includes(filtroGrado)) {
+                    mostrar = false;
+                }
+                
+                // Filtro de estado
+                if (filtroEstado) {
+                    const estadoFiltro = filtroEstado === 'true';
+                    if (estado !== estadoFiltro) {
+                        mostrar = false;
+                    }
+                }
+                
+                fila.style.display = mostrar ? '' : 'none';
+            });
+        }
+        
+        function verResultados(estudianteId) {
+            window.location.href = `/coordinador/resultados/${estudianteId}`;
+        }
+        
+        function editarEstudiante(estudianteId) {
+            window.location.href = `/coordinador/estudiantes/editar/${estudianteId}`;
+        }
+        
+        function verPerfil(estudianteId) {
+            window.location.href = `/coordinador/estudiantes/perfil/${estudianteId}`;
+        }
+        
+        // Cargar estadísticas adicionales al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarEstadisticasEstudiantes();
+        });
+        
+        async function cargarEstadisticasEstudiantes() {
+            try {
+                const response = await fetch('/api/resultados/estadisticas/generales');
+                const stats = await response.json();
+                
+                // Actualizar estadísticas
+                if (stats) {
+                    document.getElementById('estudiantes-con-resultados').textContent = 
+                        stats.totalResultados || 0;
+                    document.getElementById('estudiantes-excelentes').textContent = 
+                        stats.distribucionDesempeno?.EXCELENTE || 0;
+                    
+                    const sobrePromedio = 
+                        (stats.distribucionDesempeno?.SOBRESALIENTE || 0) + 
+                        (stats.distribucionDesempeno?.EXCELENTE || 0);
+                    document.getElementById('estudiantes-sobre-promedio').textContent = sobrePromedio;
+                }
+            } catch (error) {
+                console.error('Error al cargar estadísticas:', error);
+            }
+        }
+    </script>
+</body>
+</html>

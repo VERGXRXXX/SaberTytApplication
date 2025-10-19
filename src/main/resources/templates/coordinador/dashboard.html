@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema Saber Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <header class="header fade-in">
+            <div class="header-title">
+                <h1>📊 Sistema Saber Pro</h1>
+                <span class="header-badge">ICFES 2024-2025</span>
+            </div>
+            <div class="user-info">
+                <span class="user-name" sec:authentication="name">Usuario</span>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="logout-btn">Cerrar Sesión</button>
+                </form>
+            </div>
+        </header>
+        
+        <!-- Navegación -->
+        <nav class="nav-tabs fade-in">
+            <a href="/coordinador/dashboard" class="nav-tab active">Dashboard</a>
+            <a href="/coordinador/estudiantes" class="nav-tab">Estudiantes</a>
+            <a href="/coordinador/informes" class="nav-tab">Informes</a>
+        </nav>
+        
+        <!-- Estadísticas Principales -->
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <div class="stat-label">Total Estudiantes</div>
+                <div class="stat-value" th:text="${totalEstudiantes}">0</div>
+                <div class="stat-description">Registrados en el sistema</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-label">Resultados Registrados</div>
+                <div class="stat-value" th:text="${totalResultados}">0</div>
+                <div class="stat-description">Pruebas Saber Pro completadas</div>
+            </div>
+            
+            <div class="stat-card sobresaliente">
+                <div class="stat-label">Promedio Nacional</div>
+                <div class="stat-value">146</div>
+                <div class="stat-description">Referencia ICFES 2024</div>
+            </div>
+            
+            <div class="stat-card excelente">
+                <div class="stat-label">Meta Institucional</div>
+                <div class="stat-value">165+</div>
+                <div class="stat-description">Clasificación Sobresaliente</div>
+            </div>
+        </div>
+        
+        <!-- Información del Sistema -->
+        <div class="content-card fade-in">
+            <div class="card-header">
+                <h3 class="card-title">📚 Información del Sistema Saber Pro</h3>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <!-- Competencias Genéricas -->
+                <div style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); padding: 20px; border-radius: 12px;">
+                    <h4 style="color: #1e40af; margin-bottom: 15px;">✍️ Competencias Genéricas</h4>
+                    <ul style="list-style: none; padding: 0; font-size: 14px; color: #1e3a8a;">
+                        <li style="margin-bottom: 8px;">✓ Lectura Crítica (35 preguntas)</li>
+                        <li style="margin-bottom: 8px;">✓ Razonamiento Cuantitativo (35 preguntas)</li>
+                        <li style="margin-bottom: 8px;">✓ Competencias Ciudadanas (35 preguntas)</li>
+                        <li style="margin-bottom: 8px;">✓ Comunicación Escrita (texto)</li>
+                        <li style="margin-bottom: 8px;">✓ Inglés (55 preguntas - Niveles A1-B2)</li>
+                    </ul>
+                </div>
+                
+                <!-- Competencias Específicas -->
+                <div style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); padding: 20px; border-radius: 12px;">
+                    <h4 style="color: #065f46; margin-bottom: 15px;">💻 Competencias Específicas</h4>
+                    <p style="font-size: 13px; color: #064e3b; margin-bottom: 10px; font-weight: 600;">
+                        Ingeniería de Sistemas:
+                    </p>
+                    <ul style="list-style: none; padding: 0; font-size: 14px; color: #065f46;">
+                        <li style="margin-bottom: 8px;">✓ Diseño de Software</li>
+                        <li style="margin-bottom: 8px;">✓ Formulación de Proyectos de Ingeniería</li>
+                        <li style="margin-bottom: 8px;">✓ Pensamiento Científico</li>
+                    </ul>
+                </div>
+                
+                <!-- Clasificaciones -->
+                <div style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); padding: 20px; border-radius: 12px;">
+                    <h4 style="color: #92400e; margin-bottom: 15px;">🏆 Clasificaciones</h4>
+                    <ul style="list-style: none; padding: 0; font-size: 13px;">
+                        <li style="margin-bottom: 8px; color: #8b5cf6;">
+                            <strong>EXCELENTE:</strong> 180-300 pts
+                        </li>
+                        <li style="margin-bottom: 8px; color: #3b82f6;">
+                            <strong>SOBRESALIENTE:</strong> 165-179 pts
+                        </li>
+                        <li style="margin-bottom: 8px; color: #10b981;">
+                            <strong>BUENO:</strong> 145-164 pts
+                        </li>
+                        <li style="margin-bottom: 8px; color: #f59e0b;">
+                            <strong>MEDIO:</strong> 100-144 pts
+                        </li>
+                        <li style="margin-bottom: 8px; color: #ef4444;">
+                            <strong>BAJO:</strong> 0-99 pts
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Beneficios -->
+        <div class="content-card fade-in">
+            <div class="card-header">
+                <h3 class="card-title">🎁 Beneficios por Clasificación</h3>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                <!-- EXCELENTE -->
+                <div class="stat-card excelente">
+                    <div class="stat-label">🏆 EXCELENTE (180+)</div>
+                    <div style="margin-top: 15px; font-size: 13px; line-height: 1.8;">
+                        <div style="margin-bottom: 8px;">✓ Condonación total ICETEX</div>
+                        <div style="margin-bottom: 8px;">✓ Beca 100% posgrado</div>
+                        <div style="margin-bottom: 8px;">✓ Reconocimiento Nacional</div>
+                        <div style="margin-bottom: 8px;">✓ Certificado Gobierno</div>
+                        <div style="font-weight: 600; color: var(--excelente-color); margin-top: 10px;">
+                            Valor: $50-100M COP
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- SOBRESALIENTE -->
+                <div class="stat-card sobresaliente">
+                    <div class="stat-label">🌟 SOBRESALIENTE (165-179)</div>
+                    <div style="margin-top: 15px; font-size: 13px; line-height: 1.8;">
+                        <div style="margin-bottom: 8px;">✓ Beca 30-50% posgrado</div>
+                        <div style="margin-bottom: 8px;">✓ Condonación parcial ICETEX</div>
+                        <div style="margin-bottom: 8px;">✓ Descuento 25-50% grado</div>
+                        <div style="font-weight: 600; color: var(--sobresaliente-color); margin-top: 10px;">
+                            Valor: $10-30M COP
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- BUENO -->
+                <div class="stat-card bueno">
+                    <div class="stat-label">👍 BUENO (145-164)</div>
+                    <div style="margin-top: 15px; font-size: 13px; line-height: 1.8;">
+                        <div style="margin-bottom: 8px;">✓ Beca 10-25% posgrado</div>
+                        <div style="margin-bottom: 8px;">✓ Descuento derechos de grado</div>
+                        <div style="margin-bottom: 8px;">✓ Reconocimiento institucional</div>
+                        <div style="font-weight: 600; color: var(--bueno-color); margin-top: 10px;">
+                            Valor: $2-8M COP
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Acciones Rápidas -->
+        <div class="content-card fade-in">
+            <div class="card-header">
+                <h3 class="card-title">⚡ Acciones Rápidas</h3>
+            </div>
+            
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <a href="/coordinador/estudiantes" class="btn btn-primary">
+                    👥 Gestionar Estudiantes
+                </a>
+                <a href="/coordinador/informes" class="btn btn-primary">
+                    📊 Ver Informes Detallados
+                </a>
+                <a href="/api/resultados/ayuda/sistema-calificacion" target="_blank" class="btn btn-success">
+                    📖 Guía del Sistema Saber Pro
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

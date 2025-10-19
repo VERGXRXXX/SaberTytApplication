@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Resultados - Sistema Saber Pro</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <div class="main-container">
+        <header class="header fade-in">
+            <div class="header-title">
+                <h1>📊 Mis Resultados Saber Pro</h1>
+                <span class="header-badge">ICFES 2024-2025</span>
+            </div>
+            <div class="user-info">
+                <span class="user-name" th:text="${estudiante != null ? estudiante.nombreCompleto : 'Estudiante'}">Estudiante</span>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="logout-btn">Cerrar Sesión</button>
+                </form>
+            </div>
+        </header>
+        
+        <div class="content-card fade-in" th:if="${estudiante != null}">
+            <h3 class="card-title">👤 Mi Perfil</h3>
+            <p>
+                <strong>Programa:</strong> <span th:text="${estudiante.grado}">-</span><br>
+                <strong>Identificación:</strong> <span th:text="${estudiante.numeroIdentificacion}">-</span>
+            </p>
+        </div>
+        
+        <div class="alert alert-info fade-in" th:if="${resultados == null || resultados.isEmpty()}">
+            <h4>📋 Aún no tienes resultados registrados</h4>
+            <p>Los resultados aparecerán aquí una vez sean registrados.</p>
+        </div>
+        
+        <div th:if="${resultados != null && !resultados.isEmpty()}">
+            <div class="content-card fade-in" th:each="resultado : ${resultados}">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">📝 Resultado - <span th:text="${resultado.periodoAcademico}">-</span></h3>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="stat-value" th:text="${resultado.puntajeGlobal != null ? T(java.lang.String).format('%.2f', resultado.puntajeGlobal) : '0.00'}">0.00</div>
+                        <span class="badge badge-bueno" th:text="${resultado.clasificacionDesempeno != null ? resultado.clasificacionDesempeno : 'N/A'}">N/A</span>
+                    </div>
+                </div>
+                
+                <h4 style="color: var(--primary-color); margin: 20px 0 15px 0;">📚 Competencias Genéricas</h4>
+                <div class="competencias-grid">
+                    <div class="competencia-card" th:if="${resultado.lecturaCritica != null}">
+                        <div class="competencia-header">
+                            <span class="competencia-nombre">Lectura Crítica</span>
+                            <span class="competencia-puntaje" th:text="${T(java.lang.String).format('%.2f', resultado.lecturaCritica)}">0.00</span>
+                        </div>
+                        <div class="competencia-bar">
+                            <div class="competencia-fill" th:style="'width:' + ${resultado.lecturaCritica * 100 / 300} + '%'"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="competencia-card" th:if="${resultado.razonamientoCuantitativo != null}">
+                        <div class="competencia-header">
+                            <span class="competencia-nombre">Razonamiento Cuantitativo</span>
+                            <span class="competencia-puntaje" th:text="${T(java.lang.String).format('%.2f', resultado.razonamientoCuantitativo)}">0.00</span>
+                        </div>
+                        <div class="competencia-bar">
+                            <div class="competencia-fill" th:style="'width:' + ${resultado.razonamientoCuantitativo * 100 / 300} + '%'"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="competencia-card" th:if="${resultado.competenciasCiudadanas != null}">
+                        <div class="competencia-header">
+                            <span class="competencia-nombre">Competencias Ciudadanas</span>
+                            <span class="competencia-puntaje" th:text="${T(java.lang.String).format('%.2f', resultado.competenciasCiudadanas)}">0.00</span>
+                        </div>
+                        <div class="competencia-bar">
+                            <div class="competencia-fill" th:style="'width:' + ${resultado.competenciasCiudadanas * 100 / 300} + '%'"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="competencia-card" th:if="${resultado.comunicacionEscrita != null}">
+                        <div class="competencia-header">
+                            <span class="competencia-nombre">Comunicación Escrita</span>
+                            <span class="competencia-puntaje" th:text="${T(java.lang.String).format('%.2f', resultado.comunicacionEscrita)}">0.00</span>
+                        </div>
+                        <div class="competencia-bar">
+                            <div class="competencia-fill" th:style="'width:' + ${resultado.comunicacionEscrita * 100 / 300} + '%'"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="competencia-card" th:if="${resultado.nivelIngles != null}">
+                        <div class="competencia-header">
+                            <span class="competencia-nombre">Inglés</span>
+                            <span class="badge badge-ingles" th:text="${resultado.nivelIngles}">B1</span>
+                        </div>
+                        <div th:if="${resultado.puntajeIngles != null}" class="competencia-bar">
+                            <div class="competencia-fill" th:style="'width:' + ${resultado.puntajeIngles * 100 / 300} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${resultado.disenoSoftware != null || resultado.formulacionProyectosIngenieria != null || resultado.pensamientoCientifico != null}">
+                    <h4 style="color: var(--primary-color); margin: 25px 0 15px 0;">💻 Competencias Específicas</h4>
+                    <div class="competencias-grid">
+                        <div class="competencia-card" th:if="${resultado.disenoSoftware != null}">
+                            <div class="competencia-header">
+                                <span class="competencia-nombre">Diseño de Software</span>
+                                <span class="competencia-puntaje" th:text="${T(java.lang.String).format('%.2f', resultado.disenoSoftware)}">0.00</span>
+                            </div>
+                            <div class="competencia-bar">
+                                <div class="competencia-fill" th:style="'width:' + ${resultado.disenoSoftware * 100 / 300} + '%'"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="competencia-card" th:if="${resultado.formulacionProyectosIngenieria != null}">
+                            <div class="competencia-header">
+                                <span class="competencia-nombre">Formulación de Proyectos</span>
+                                <span class="competencia-puntaje" th:text="${T(java.lang.String).format('%.2f', resultado.formulacionProyectosIngenieria)}">0.00</span>
+                            </div>
+                            <div class="competencia-bar">
+                                <div class="competencia-fill" th:style="'width:' + ${resultado.formulacionProyectosIngenieria * 100 / 300} + '%'"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="competencia-card" th:if="${resultado.pensamientoCientifico != null}">
+                            <div class="competencia-header">
+                                <span class="competencia-nombre">Pensamiento Científico</span>
+                                <span class="competencia-puntaje" th:text="${T(java.lang.String).format('%.2f', resultado.pensamientoCientifico)}">0.00</span>
+                            </div>
+                            <div class="competencia-bar">
+                                <div class="competencia-fill" th:style="'width:' + ${resultado.pensamientoCientifico * 100 / 300} + '%'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${resultado.observaciones != null}" class="alert alert-info" style="margin-top: 20px;">
+                    <strong>📝 Observaciones:</strong>
+                    <p th:text="${resultado.observaciones}">-</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
